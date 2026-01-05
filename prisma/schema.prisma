@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  role      Role
+  managerId Int? //Un member peut avoir un manager
+  manager   User?    @relation("ManagerMembers", fields: [managerId], references: [id])
+  members   User[]   @relation("ManagerMembers") // un manager peut avoir plusieurs Members 
+  projects  Project[] //Relation avec les projects
+  tasks     Task[]   @relation("UserTasks")
+  notifications Notification[] //ceci lie l'utilisateur à ses notifications 
+  name String @default("Utilisateur sans nom") // 👈 AJOUTEZ UNE VALEUR PAR DÉFAUT
+}
+
+
+model Project {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  managerId   Int
+  manager     User     @relation(fields: [managerId], references: [id])
+  tasks       Task[]
+
+  @@map("projects")
+}
+
+model Task {
+  id         Int      @id @default(autoincrement())
+  title      String
+  completed  Boolean  @default(false)
+  project    Project  @relation(fields: [projectId], references: [id])
+  projectId  Int
+  assignedTo User?    @relation("UserTasks", fields: [userId], references: [id])
+  userId     Int?
+}
+
+model Notification {
+  id         Int      @id  @default(autoincrement())
+  message    String
+  user       User     @relation(fields: [userId], references: [id])
+  userId     Int
+  isRead       Boolean  @default(false) // 👈 Utilisez isRead
+  createdAt  DateTime @default(now())
+
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  MEMBER
+}
