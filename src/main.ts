@@ -10,7 +10,7 @@ async function bootstrap() {
   // CONFIGURATION CORS MISE À JOUR
   app.enableCors({
     // Ajoutez l'URL de votre site Netlify ici une fois déployé
-    origin: ['http://localhost:5173', 'http://localhost:4200', 'https://app.netlify.com/projects/saas-management/'], 
+    origin: ['http://localhost:5173', 'http://localhost:4200', 'https://saas-management.netlify.app'], 
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: true,
   });
